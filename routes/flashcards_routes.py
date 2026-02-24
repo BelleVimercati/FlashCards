@@ -220,3 +220,46 @@ def update_flashcard(id):
             "difficulty": flashcard.difficulty,
         }
     }), 200
+
+
+@flashcard_bp.route('/<int:difficulty>/<int:deck_id>', methods=['GET'])
+def get_flashcards_by_difficulty_and_deck(difficulty, deck_id):
+    """
+    Get flashcards by difficulty and deck ID
+    ---
+    tags:
+      - Flashcards
+    parameters:
+      - name: difficulty
+        in: path
+        type: integer
+        required: true
+        description: Difficulty level of the flashcards
+      - name: deck_id
+        in: path
+        type: integer
+        required: true
+        description: ID of the deck the flashcards belong to
+    responses:
+      200:
+        description: Flashcards retrieved successfully
+      404:
+        description: No flashcards found for the given difficulty and deck ID
+    """
+    flashcards = Flashcard.query.filter_by(difficulty=difficulty, deck_id=deck_id).all()
+
+    if not flashcards:
+        return jsonify({"message": "No flashcards found for the given difficulty and deck ID"}), 404
+
+    result = [
+        {
+            "id": flashcard.id,
+            "question": flashcard.question,
+            "answer": flashcard.answer,
+            "difficulty": flashcard.difficulty,
+            "deck_id": flashcard.deck_id,
+        }
+        for flashcard in flashcards
+    ]
+
+    return jsonify(result), 200
